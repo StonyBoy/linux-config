@@ -147,13 +147,13 @@
     "network#wifi": {
         "interface": "wifi",
         "format-wifi": " {essid} ({signalStrength}%)",
-        "format-disconnected": "{ifname}",
+        "format-disconnected": " {ifname}",
         "tooltip-format": "{ifname}: {ipaddr}/{cidr}",
     },
     "network#tun": {
         "interface": "cscotun0",
         "format-ethernet": "󰖂 {ipaddr}/{cidr}",
-        "format-disconnected": "󰖂 {ifname}",
+        "format-disconnected": "{ifname}",
         "tooltip-format": "{ifname}: {ipaddr}/{cidr}",
     },
     "pulseaudio": {
