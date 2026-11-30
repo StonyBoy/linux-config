@@ -78,14 +78,15 @@ tooltip {
 #idle_inhibitor,
 #mpd {
     padding: 0 10px;
-    margin: 2px 0;
+    margin: 2px 1px;
     color: #ffffff;
-    border-radius: 15px;
+    border-radius: 10px;
 }
 
-/* The network group box shares the #network id with its modules, so drop its own margin */
+/* The network group box shares the #network id with its modules, so drop its own margin and padding */
 .modules-right > widget > #network {
     margin: 0;
+    padding: 0;
 }
 
 #window,
