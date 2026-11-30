@@ -308,7 +308,7 @@ label:focus {
     color: #000000;
 }
 
-#disk.module {
+#disk {
     background-image: linear-gradient(#fcf5f6, #f9d2de);
     color: #000000;
 }
