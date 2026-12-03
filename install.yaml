@@ -99,6 +99,7 @@ Console Configuration:
                 - scripts/wallpapers.py
                 - scripts/python_template.py
                 - scripts/rust_deps.py
+                - scripts/start_app.sh
 
     Editor:
         Classic Vim:
