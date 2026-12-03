@@ -14,6 +14,7 @@ import subprocess
 
 ROOT = os.path.expanduser("~/.claude/projects")
 RUNDIR = f"/tmp/claude-{os.getuid()}"
+SESSIONS_DIR = os.path.expanduser("~/.claude/sessions")
 HOME = os.path.expanduser("~")
 SID_RE = re.compile(r'/tasks$')
 UUID_RE = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
@@ -42,6 +43,16 @@ def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="list running claude sessions for waybar")
     parser.add_argument('--verbose', '-v', action='count', default=0)
     return parser.parse_args()
+
+
+def read_registry(pid):
+    # claude keeps the current session id and /rename name in ~/.claude/sessions/<pid>.json.
+    try:
+        with open(os.path.join(SESSIONS_DIR, f"{pid}.json"), encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return None, None
+    return data.get("sessionId"), data.get("name")
 
 
 def find_session_id_via_fd(pid):
@@ -132,12 +143,13 @@ class ClaudeSession:
         self.started = started
         self.cwd = cwd.replace(HOME, "~")
         cmd_sid, cmd_name = parse_cmdline(cmd)
-        self.sid = (cmd_sid or find_session_id_via_fd(pid)
+        reg_sid, reg_name = read_registry(pid)
+        self.sid = (reg_sid or cmd_sid or find_session_id_via_fd(pid)
                     or find_session_id_via_transcript(cwd, started.timestamp(), used_sids))
         if self.sid:
             used_sids.add(self.sid)
         project_dir = find_project_dir(cwd)
-        self.name = cmd_name or (read_session_name(project_dir, self.sid) if self.sid else None)
+        self.name = reg_name or cmd_name or (read_session_name(project_dir, self.sid) if self.sid else None)
 
     def label(self):
         return self.name or (self.sid[:8] if self.sid else self.pid)
