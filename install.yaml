@@ -99,7 +99,11 @@ Console Configuration:
                 - scripts/wallpapers.py
                 - scripts/python_template.py
                 - scripts/rust_deps.py
+<<<<<<< Updated upstream
                 - scripts/start_app.sh
+=======
+                - scripts/vnc-work.sh
+>>>>>>> Stashed changes
 
     Editor:
         Classic Vim:
