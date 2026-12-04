@@ -365,6 +365,7 @@ GUI Configuration:
                         - config/waybar/systemd_unit.py
                         - config/waybar/memory_monitor.py
                         - config/waybar/user_slice_memory_monitor.py
+                        - config/waybar/claude_status.py
                 Sway Swaylock:
                     src:
                         - config/swaylock
