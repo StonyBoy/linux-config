@@ -106,6 +106,7 @@
             "network#eth_blue",
             "network#eth_yellow",
             "network#eth_black",
+            "network#eth_gold",
         ]
     },
     "network#eth_red": {
@@ -134,6 +135,12 @@
     },
     "network#eth_black": {
         "interface": "eth_black",
+        "format-ethernet": "󰈀 {ipaddr}/{cidr}",
+        "format-disconnected": "󰈀 {ifname}",
+        "tooltip-format": "{ifname}: {ipaddr}/{cidr}",
+    },
+    "network#eth_gold": {
+        "interface": "eth_gold",
         "format-ethernet": "󰈀 {ipaddr}/{cidr}",
         "format-disconnected": "󰈀 {ifname}",
         "tooltip-format": "{ifname}: {ipaddr}/{cidr}",

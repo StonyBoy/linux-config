@@ -389,3 +389,8 @@ label:focus {
     background-image: linear-gradient(#ffffd0, #fff59d);
     color: #000000;
 }
+
+#network.eth_gold {
+    background-image: linear-gradient(#fff3d1, #f2d27a);
+    color: #000000;
+}
