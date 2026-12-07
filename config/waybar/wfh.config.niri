@@ -188,9 +188,8 @@
         "on-click": "playerctl -p spotify play-pause"
     },
     "custom/power": {
-        "interval": 10,
         "format": "{} ",
-        "exec": "sudo $HOME/.config/waybar/power_monitor.py",
+        "exec": "sudo $HOME/.config/waybar/power_monitor.py --loop",
         "return-type": "json"
     },
     "custom/hostinfo": {
