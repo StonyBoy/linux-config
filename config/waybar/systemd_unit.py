@@ -8,6 +8,11 @@ import argparse
 import subprocess
 import re
 import json
+import time
+
+SECS_PER_DAY = 86400
+SECS_PER_HOUR = 3600
+SECS_PER_MINUTE = 60
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -36,6 +41,7 @@ class UnitStatus:
         self.duration = ''
         self.trigger = ''
         self.timer = ''
+        self.started = self.read_started(user)
         lines = self.cmd(user)
         for line in lines:
             mt = self.keyvalregex.match(line)
@@ -58,6 +64,23 @@ class UnitStatus:
 
         cp = subprocess.run(cmd, capture_output=True)
         return cp.stdout.decode().split('\n')
+
+    def read_started(self, user: bool) -> int:
+        # unix time the unit became active, 0 when unknown.
+        cmd = ['systemctl', 'show', '-p', 'ActiveEnterTimestamp', '--value', '--timestamp=unix', self.name]
+        if user:
+            cmd.insert(1, '--user')
+        out = subprocess.run(cmd, capture_output=True).stdout.decode().strip()
+        return int(out[1:]) if re.fullmatch(r'@\d+', out) else 0
+
+    def uptime(self) -> str:
+        # same format as the hostinfo widget: days, hours, minutes.
+        secs = max(0, int(time.time()) - self.started)
+        sep = chr(0xf104)
+        days = secs // SECS_PER_DAY
+        hours = secs % SECS_PER_DAY // SECS_PER_HOUR
+        minutes = secs % SECS_PER_HOUR // SECS_PER_MINUTE
+        return f'{days}{sep}{hours:>02}{sep}{minutes:>02}'
 
     def parse_active(self, text: str):
         mt = self.activeregex.match(text)
@@ -106,16 +129,10 @@ class UnitStatus:
         else:
             kind = 'S'
             name = self.name.replace('.service', '')
-        title = f'<tt>{kind} <span foreground="#f1c40f">{name}</span> <b>{self.state}</b></tt>'
-        if self.state == 'running':
-            return f'{title} for {self.duration}, {self.tasks}, {self.memory}\n'
-        elif self.state == 'waiting' and len(self.timer):
-            return f'{title} next in {self.timer}\n'
-        elif self.state == 'dead' and len(self.trigger) > 0:
-            return f'{title} triggered by {self.trigger}\n'
-        elif len(self.state) > 0:
-            return title + '\n'
-        return ''
+        title = f'{kind} <span foreground="#f1c40f">{name}</span>'
+        if self.state in ('running', 'waiting') and self.started:
+            return f'{title} <span foreground="#58d68d">{self.uptime()}</span>\n'
+        return f'{title} <span foreground="#ec7063">{self.state}</span>\n' if self.state else ''
 
 
 class UnitList:

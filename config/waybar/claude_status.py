@@ -55,6 +55,35 @@ def read_registry(pid):
     return data.get("sessionId"), data.get("name")
 
 
+def read_tmux_panes():
+    # map each tmux pane pid to its tmux session name; empty when tmux is not running.
+    try:
+        cp = subprocess.run(["tmux", "list-panes", "-a", "-F", "#{pane_pid} #{session_name}"],
+                            capture_output=True, text=True)
+    except OSError:
+        return {}
+    panes = {}
+    for line in cp.stdout.splitlines():
+        pane_pid, _, session_name = line.partition(" ")
+        panes[pane_pid] = session_name
+    return panes
+
+
+def find_tmux_session(pid, panes):
+    # walk the parent chain of pid until a tmux pane pid is found.
+    seen = set()
+    while pid and pid not in ("0", "1") and pid not in seen:
+        if pid in panes:
+            return panes[pid]
+        seen.add(pid)
+        try:
+            with open(f"/proc/{pid}/stat", encoding="utf-8") as f:
+                pid = f.read().rsplit(")", 1)[1].split()[1]
+        except (OSError, IndexError):
+            return None
+    return None
+
+
 def find_session_id_via_fd(pid):
     # older claude builds keep the per-session tasks dir open as an fd; fast path.
     fd_dir = f"/proc/{pid}/fd"
@@ -138,8 +167,9 @@ def read_session_name(project_dir, sid):
 
 
 class ClaudeSession:
-    def __init__(self, pid, started, cwd, cmd, used_sids):
+    def __init__(self, pid, started, cwd, cmd, used_sids, panes):
         self.pid = pid
+        self.tmux_session = find_tmux_session(pid, panes)
         self.started = started
         self.cwd = cwd.replace(HOME, "~")
         cmd_sid, cmd_name = parse_cmdline(cmd)
@@ -160,8 +190,10 @@ class ClaudeSession:
 
     def tooltip(self):
         when = self.started.strftime("%d-%b %H:%M")
-        return (f'<span foreground="#f1c40f">{self.label():<20}</span> <tt>{when}</tt> '
-                f'<span foreground="#85c1e9">{self.short_cwd()}</span>')
+        # show the tmux session name when available, else the folder.
+        where = (f'<span foreground="#82e0aa">{self.tmux_session}</span>' if self.tmux_session
+                 else f'<span foreground="#85c1e9">{self.short_cwd()}</span>')
+        return f'<span foreground="#f1c40f">{self.label():<20}</span> <tt>{when}</tt> {where}'
 
 
 def get_running_sessions():
@@ -169,6 +201,7 @@ def get_running_sessions():
     cp = subprocess.run(cmd, capture_output=True, text=True)
     sessions = []
     used_sids = set()
+    panes = read_tmux_panes()
     for line in cp.stdout.splitlines()[1:]:
         parts = line.split(None, 6)
         if len(parts) < 7:
@@ -185,7 +218,7 @@ def get_running_sessions():
             cwd = os.readlink(f"/proc/{pid}/cwd")
         except OSError:
             continue
-        sessions.append(ClaudeSession(pid, started, cwd, cmd, used_sids))
+        sessions.append(ClaudeSession(pid, started, cwd, cmd, used_sids, panes))
     return sessions
 
 

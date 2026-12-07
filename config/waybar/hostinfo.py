@@ -18,7 +18,11 @@ def show_host_info(uname: posix.uname_result, secs: int):
     minutes = remainder % SECS_PER_HOUR // SECS_PER_MINUTE
 
     text = f"<b>{uname.nodename}</b>: {days}{sep}{hours:>02}{sep}{minutes:>02}"
-    tooltip = f"Host Information:\n  Hostname: {uname.nodename}\n  Release: {uname.release}\n  Uptime: {days} days {hours} hours {minutes} minutes"
+    label = '<span foreground="#f1c40f">{}</span>'
+    tooltip = (f"<b>Host Information:</b>\n"
+               f"  {label.format('Hostname:')} <span foreground=\"#85c1e9\">{uname.nodename}</span>\n"
+               f"  {label.format('Release:')} {uname.release}\n"
+               f"  {label.format('Uptime:')} <span foreground=\"#58d68d\">{days} days {hours} hours {minutes} minutes</span>")
     res = {"text": text, "tooltip": tooltip, "class": "custom-hostinfo", "percentage": 100}
 
     print(json.dumps(res))
