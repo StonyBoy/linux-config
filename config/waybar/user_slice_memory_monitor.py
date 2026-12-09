@@ -108,6 +108,18 @@ class MemoryScope:
         return f'{self.name}: {self.usedmem:0.1f}GB {self.peakmem:0.1f}GB'
 
 
+def get_total_memory() -> float:
+    # MemTotal in /proc/meminfo is in kB
+    try:
+        with open('/proc/meminfo', 'r') as f:
+            for line in f:
+                if line.startswith('MemTotal:'):
+                    return int(line.split()[1]) / (1024 ** 2)
+    except Exception:
+        pass
+    return 0.0
+
+
 def main():
     args = parse_arguments()
     user_service = MemoryScope(f'user@{os.getuid()}.service', ScopeType.SERVICE)
@@ -118,8 +130,13 @@ def main():
         items.append(MemoryScope(slicename, ScopeType.SLICE))
     for procname in args.process:
         items.append(MemoryScope(procname, ScopeType.PROCESS))
-    text = f'Used Mem: {user_service.usedmem:0.1f}GB, Peak Mem: {user_service.peakmem:0.1f}GB'
-    tooltip = '\n'.join(str(item) for item in items)
+    text = f'{user_service.usedmem:0.1f}/{get_total_memory():0.1f}GB'
+    label = '<span foreground="#f1c40f">{}</span>'
+    lines = [f'<b>Peak Mem:</b> <span foreground="#58d68d">{user_service.peakmem:0.1f}GB</span>']
+    for item in items:
+        lines.append(f'  {label.format(item.name + ":")} <span foreground="#58d68d">{item.usedmem:0.1f}GB</span>'
+                     f' <span foreground="#85c1e9">{item.peakmem:0.1f}GB</span>')
+    tooltip = '\n'.join(lines)
     info = {'text': text, 'tooltip': tooltip, 'class': 'ok'}
     print(json.dumps(info))
 
