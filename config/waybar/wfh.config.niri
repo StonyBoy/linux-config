@@ -91,6 +91,10 @@
         "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
         "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_address}\t{device_battery_percentage}%"
     },
+    "group/network_always": {
+        "orientation": "horizontal",
+        "modules": ["network#tun", "network#wan"]
+    },
     "group/network": {
         "orientation": "horizontal",
         "drawer": {
@@ -99,14 +103,14 @@
             "transition-left-to-right": false,
         },
         "modules": [
-            "network#wan",
-            "network#tun",
+            "group/network_always",
             "network#wifi",
             "network#eth_red",
             "network#eth_green",
             "network#eth_blue",
             "network#eth_yellow",
             "network#eth_black",
+            "network#eth_gold",
         ]
     },
     "network#eth_red": {
@@ -139,6 +143,12 @@
         "format-disconnected": "",
         "tooltip-format": "{ifname}: {ipaddr}/{cidr}",
     },
+    "network#eth_gold": {
+        "interface": "eth_gold",
+        "format-ethernet": "󰈀 {ipaddr}/{cidr}",
+        "format-disconnected": "",
+        "tooltip-format": "{ifname}: {ipaddr}/{cidr}",
+    },
     "network#wan": {
         "interface": "wan",
         "format-ethernet": "󰈀 {ipaddr}/{cidr}",
@@ -154,7 +164,7 @@
     "network#tun": {
         "interface": "cscotun0",
         "format-ethernet": "󰖂 {ipaddr}/{cidr}",
-        "format-disconnected": "󰖂 {ifname}",
+        "format-disconnected": "",
         "tooltip-format": "{ifname}: {ipaddr}/{cidr}",
     },
     "pulseaudio": {
