@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekday check for new CVEs in the shipped VEX files
+
+[Timer]
+OnCalendar=Mon..Fri 10:00:00
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

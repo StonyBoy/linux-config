@@ -102,6 +102,7 @@ Console Configuration:
                 - scripts/start_app.sh
                 - scripts/vnc-work.sh
                 - scripts/git_public_branch.sh
+                - scripts/vex_watch.py
 
     Editor:
         Classic Vim:

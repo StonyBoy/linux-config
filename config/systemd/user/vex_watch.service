@@ -1,0 +1,9 @@
+[Unit]
+Description=Report new CVEs for the packages in the shipped VEX files
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/work/scripts
+ExecStart=/bin/bash -c '[ -r "$HOME/.config/sw-bsp-vex/env" ] && . "$HOME/.config/sw-bsp-vex/env"; exec "$HOME/work/scripts/vex_watch.py" "$HOME/work/sw-bsp-vex"'
