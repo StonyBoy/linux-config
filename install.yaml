@@ -101,6 +101,7 @@ Console Configuration:
                 - scripts/rust_deps.py
                 - scripts/start_app.sh
                 - scripts/vnc-work.sh
+                - scripts/git_public_branch.sh
 
     Editor:
         Classic Vim:
