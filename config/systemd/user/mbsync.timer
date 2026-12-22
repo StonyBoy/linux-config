@@ -3,7 +3,7 @@ Description=Mailbox synchronization timer
 
 [Timer]
 OnBootSec=5m
-OnUnitActiveSec=10m
+OnUnitInactiveSec=2min
 Unit=mbsync.service
 
 [Install]

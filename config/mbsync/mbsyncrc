@@ -25,7 +25,7 @@ Subfolders Verbatim
 Channel microchip
 Far :microchip-remote:
 Near :microchip-local:
-Patterns INBOX netdev_list unglinuxdriver_list Linux4Microchip_list "UNG/BSP Team" Herlev "UNG/Bootlin" "Sent Items"
+Patterns INBOX unglinuxdriver_list Linux4Microchip_list Herlev "UNG/BSP Team" "UNG/API Team" "UNG/JIRA" "UNG/Reviews" "UNG/Bootlin" "Sent Items"
 SyncState *
 Create Near
 Expunge Both
