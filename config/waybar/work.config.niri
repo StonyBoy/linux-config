@@ -228,7 +228,7 @@
     "custom/systemd_unit": {
         "interval": 60,
         "format": " {}",
-        "exec": "$HOME/.config/waybar/systemd_unit.py --system nessusagent.service sentinelone.service docker.service --user niri_lockscreen.service niribg.service niriidle.service",
+        "exec": "$HOME/.config/waybar/systemd_unit.py --system nessusagent.service sentinelone.service docker.service --user niri_lockscreen.service niribg.service niriidle.service vex_watch.timer",
         "return-type": "json"
     },
     "custom/claude_status": {
